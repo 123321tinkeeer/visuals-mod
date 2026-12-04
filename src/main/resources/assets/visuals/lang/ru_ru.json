@@ -1,5 +1,7 @@
 {
+  "key.visuals.open_menu": "Открыть меню",
   "key.visuals.toggle_hud": "Вкл/выкл HUD",
   "key.visuals.cycle_particles": "Сменить режим частиц",
+  "key.visuals.zoom": "Зум",
   "category.visuals": "Визуалы"
 }

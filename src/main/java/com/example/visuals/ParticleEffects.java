@@ -32,6 +32,7 @@ public final class ParticleEffects {
     }
 
     private static int ticks = 0;
+    private static boolean wasOnGround = true;
 
     private ParticleEffects() {}
 
@@ -40,7 +41,14 @@ public final class ParticleEffects {
         ClientWorld world = client.world;
         if (player == null || world == null || client.isPaused()) return;
 
-        Mode mode = VisualsClient.particleMode;
+        // Ring of clouds + sparkles when you jump
+        boolean onGround = player.isOnGround();
+        if (Settings.jumpRings && wasOnGround && !onGround && player.getVelocity().y > 0.1) {
+            jumpRing(world, player);
+        }
+        wasOnGround = onGround;
+
+        Mode mode = Settings.particleMode;
         if (mode == Mode.OFF) return;
         ticks++;
 
@@ -67,8 +75,25 @@ public final class ParticleEffects {
         }
     }
 
+    private static void jumpRing(ClientWorld world, ClientPlayerEntity player) {
+        int count = 24;
+        for (int i = 0; i < count; i++) {
+            double a = i * (Math.PI * 2.0 / count);
+            double dx = Math.cos(a);
+            double dz = Math.sin(a);
+            world.addParticle(ParticleTypes.CLOUD,
+                    player.getX() + dx * 0.3, player.getY() + 0.05, player.getZ() + dz * 0.3,
+                    dx * 0.15, 0.02, dz * 0.15);
+            if (i % 2 == 0) {
+                world.addParticle(ParticleTypes.END_ROD,
+                        player.getX() + dx * 0.2, player.getY() + 0.1, player.getZ() + dz * 0.2,
+                        dx * 0.07, 0.04, dz * 0.07);
+            }
+        }
+    }
+
     public static void hitBurst(World world, Entity target) {
-        if (VisualsClient.particleMode == Mode.OFF) return;
+        if (Settings.particleMode == Mode.OFF) return;
         for (int i = 0; i < 14; i++) {
             double vx = world.getRandom().nextGaussian() * 0.15;
             double vy = world.getRandom().nextDouble() * 0.25;
